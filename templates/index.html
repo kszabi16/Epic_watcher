@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>EPIC WATCHER // HUF Orbital Dashboard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/orbital.css') }}" />
+</head>
+
+<body>
+
+  <div class="aura"></div>
+  <div class="stars"></div>
+
+  <!-- Navigáció -->
+  <nav class="nav">
+    <div class="logo">
+      <a href="#top">EPIC WATCHER <span>// HUF</span></a>
+    </div>
+
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#stats">Státusz</a></li>
+        <li><a href="#alerts">Riasztások</a></li>
+        <li><a href="#catalog">Katalógus</a></li>
+      </ul>
+
+      <div id="status-badge" class="status-pill">
+        <span class="status-dot"></span>
+        <span class="js-status-text">SZINKRON...</span>
+      </div>
+
+      <button class="menu-toggle" aria-label="Menü megnyitása" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-menu" id="mobile-menu">
+    <a href="#stats">01 // Státusz</a>
+    <a href="#alerts">02 // Riasztások</a>
+    <a href="#catalog">03 // Katalógus</a>
+  </div>
+
+  <main>
+    <!-- Orbital Fejléc -->
+    <header class="hero" id="top">
+      <div class="hero-text reveal visible">
+        <div class="eyebrow">EPIC STORE RADAR // HUF MONITOR</div>
+        <h1>EPIC BAKI &amp; ÁRFIGYELŐ</h1>
+        <p>Valós idejű HUF árelírás- és 90%+ árzuhanás-detektor (GraphQL + MongoDB Atlas + azonnali ntfy push riasztás).</p>
+      </div>
+    </header>
+
+    <!-- Státusz & Telemetria Szekció -->
+    <section class="section" id="stats">
+      <div class="features">
+        <div class="feature reveal visible">
+          <div class="f-index">01 // UTOLSÓ SZINKRONIZÁLÁS</div>
+          <div id="stat-heartbeat" class="stat-value">-</div>
+          <p>A háttérfolyamat legutóbbi sikeres adatbázis-frissítésének ideje (15 másodpercenkénti automatikus UI frissítéssel).</p>
+        </div>
+
+        <div class="feature reveal visible">
+          <div class="f-index">02 // FIGYELT EGYEDI TÉTELEK</div>
+          <div id="stat-products" class="stat-value stat-value--violet">0</div>
+          <p>MongoDB Atlas-ban nyilvántartott és folyamatosan ellenőrzött fizetős HUF játékok, kiadások, DLC-k és csomagok.</p>
+        </div>
+
+        <div class="feature feature--wide-tablet reveal visible">
+          <div class="f-index">03 // ÉSZLELT BAKIK &amp; ZUHANÁSOK</div>
+          <div id="stat-alerts" class="stat-value stat-value--emerald">0</div>
+          <p>Rögzített HUF árelírások, V-Bucks bakik és legalább 90%-os óriási leárazások száma azonnali ntfy push riasztással.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Riasztások Szekció -->
+    <section class="section" id="alerts">
+      <div class="section-head reveal">
+        <div class="eyebrow">// RIASZTÁSI NAPLÓ</div>
+        <h2>Legutóbbi Baki &amp; 90%+ Árzuhanás Riasztások</h2>
+        <p>Kizárólag a valódi HUF árelírások és a minimum 90%-os árzuhanások kerülnek ide, közvetlen Store-megnyitással.</p>
+      </div>
+
+      <div id="alerts-container" class="alerts-grid reveal">
+        <div class="alert-empty">
+          <div class="alert-empty-code">// BETÖLTÉS...</div>
+          <p>Riasztási napló szinkronizálása a MongoDB Atlas adatbázisból...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Figyelt HUF Katalógus -->
+    <section class="section" id="catalog">
+      <div class="section-head reveal">
+        <div class="eyebrow">// ÉLŐ HUF KATALÓGUS</div>
+        <h2>Legutóbb ellenőrzött tételek</h2>
+        <p>Szűrj az akciós ajánlatokra, a V-Bucks és Starter csomagokra, vagy keress rá bármelyik címre valós időben.</p>
+      </div>
+
+      <div class="catalog-toolbar reveal">
+        <div class="filter-pills" role="group" aria-label="Katalógus szűrők">
+          <button class="filter-pill is-active" data-filter="all">ÖSSZES</button>
+          <button class="filter-pill" data-filter="discounted">AKCIÓS</button>
+          <button class="filter-pill" data-filter="packs">V-BUCKS &amp; CSOMAG</button>
+        </div>
+
+        <div class="search-box">
+          <input id="search-input" type="search" inputmode="search" autocomplete="off" class="hud-input" placeholder="Keresés (pl. V-Bucks, Cyberpunk, GTA)..." />
+        </div>
+      </div>
+
+      <div class="orbital-table-wrap reveal">
+        <div class="table-scroll">
+          <table class="orbital-table">
+            <thead>
+              <tr>
+                <th>Termék neve</th>
+                <th>Normál ár</th>
+                <th>Jelenlegi ár</th>
+                <th>Ellenőrizve</th>
+                <th class="align-right">Bolt</th>
+              </tr>
+            </thead>
+            <tbody id="products-tbody">
+              <tr class="empty-row">
+                <td colspan="5" class="td-mono empty-cell">Adatok betöltése...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lábléc -->
+  <footer class="footer">
+    <div class="logo">
+      <a href="#top">EPIC WATCHER <span>// HUF</span></a>
+    </div>
+    <div class="credit">
+      ORBITAL UI // <span>AUTO-SYNC 15 MP</span> // GRAPHQL + MONGODB ATLAS
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/orbital.js') }}"></script>
+</body>
+</html>
