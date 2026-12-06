@@ -61,20 +61,43 @@ def api_status():
     total_products = products_col.count_documents({})
     total_alerts = alerts_col.count_documents({})
 
-    # Legutóbbi 25 riasztás
+    # Legutóbbi 25 érvényes riasztás (kizárva a régi teszt / 90% alatti zuhanás rekordokat)
     alerts = []
-    for a in alerts_col.find().sort("detected_at", -1).limit(25):
+    for a in alerts_col.find().sort("detected_at", -1).limit(50):
+        name = (a.get("name") or a.get("title") or "").strip()
+        alert_type = a.get("alert_type", "BAKI")
+        prev_price = a.get("previous_price_huf") or a.get("normal_price_huf") or 0
+        curr_price = a.get("current_price_huf") or a.get("glitch_price_huf") or 0
+        drop_pct = a.get("drop_percent", 0)
+        url = a.get("url") or "#"
+
+        # Érvénytelen / 0 Ft-os vagy régi (<90%) árzuhanás rekordok kiszűrése
+        if not name or curr_price <= 0:
+            continue
+        if alert_type == "ZUHANAS" and drop_pct < 90.0:
+            continue
+
         det = a.get("detected_at")
         alerts.append({
-            "name": a.get("name", "Ismeretlen"),
-            "alert_type": a.get("alert_type", "BAKI"),
-            "previous_price": a.get("previous_price_huf", 0),
-            "current_price": a.get("current_price_huf", 0),
-            "drop_percent": a.get("drop_percent", 0),
-            "url": a.get("url", "#"),
+            "name": name,
+            "alert_type": alert_type,
+            "previous_price": prev_price,
+            "current_price": curr_price,
+            "drop_percent": drop_pct,
+            "url": url,
             "time_ago": format_relative_time(det),
             "exact_time": det.strftime("%Y-%m-%d %H:%M UTC") if det else ""
         })
+        if len(alerts) >= 25:
+            break
+
+    total_alerts = len(alerts) if total_alerts <= 50 else alerts_col.count_documents({
+        "current_price_huf": {"$gt": 0},
+        "$or": [
+            {"alert_type": "BAKI"},
+            {"alert_type": "ZUHANAS", "drop_percent": {"$gte": 90.0}},
+        ],
+    })
 
     # Legutóbb frissített 120 HUF termék
     products = []
